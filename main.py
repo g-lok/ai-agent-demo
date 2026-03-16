@@ -2,6 +2,7 @@ import os
 from argparse import ArgumentParser
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 
 def get_api_usage(content_req):
@@ -21,11 +22,12 @@ def main():
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
+    messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     content_req = client.models.generate_content(
-        model="gemini-2.5-flash", contents=args.user_prompt
+        model="gemini-2.5-flash", contents=messages
     )
     req_tokens_used, resp_tokens_used = get_api_usage(content_req)
-    usage_msg = f"Prompt tokens: {req_tokens_used}\nResponse tokens: {req_tokens_used}"
+    usage_msg = f"Prompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}"
 
     print(usage_msg)
     print(content_req.text)
