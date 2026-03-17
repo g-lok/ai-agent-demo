@@ -16,6 +16,7 @@ def get_api_usage(content_req):
 def main():
     parser = ArgumentParser(description="bootdev ai-agent")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
 
     print("Hello from ai-agent!")
@@ -27,10 +28,12 @@ def main():
         model="gemini-2.5-flash", contents=messages
     )
     req_tokens_used, resp_tokens_used = get_api_usage(content_req)
-    usage_msg = f"Prompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}"
 
-    print(usage_msg)
-    print(content_req.text)
+    if args.verbose:
+        verbose_msg = f"User prompt: {args.user_prompt}\nPrompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}"
+        print(verbose_msg)
+    else:
+        print(content_req.text)
 
 
 if __name__ == "__main__":
