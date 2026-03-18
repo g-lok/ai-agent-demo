@@ -2,9 +2,9 @@ import os
 from google.genai import types
 from config import *
 
-schema_get_files_info = types.FunctionDeclaration(
+schema_get_file_content = types.FunctionDeclaration(
     name="get_file_content",
-    description="Read from a file in a specified path relative to the working directory. Filepath must be a valid existing file. Will return either a 10000 charact limit of the plaintext file content, or an Error: string",
+    description="Read from a file in a specified path relative to the working directory. Filepath must be a valid existing file. Will return either a 10000 character limit of the plaintext file content, or an Error: string",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={

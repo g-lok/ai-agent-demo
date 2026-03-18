@@ -2,7 +2,7 @@ import os
 
 from google.genai import types
 
-schema_get_files_info = types.FunctionDeclaration(
+schema_write_file = types.FunctionDeclaration(
     name="write_file",
     description="Write to a file in a specified path relative to the working directory. Filepath must be a file, although valid subdirectories will be created if necessary.",
     parameters=types.Schema(

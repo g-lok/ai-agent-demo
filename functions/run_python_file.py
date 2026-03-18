@@ -1,8 +1,9 @@
 import os
 import subprocess
+from typing import Type
 from google.genai import types
 
-schema_get_files_info = types.FunctionDeclaration(
+schema_run_python_file = types.FunctionDeclaration(
     name="run_python_file",
     description="Execute a python script '*.py' with optional arguments in a specified path relative to the working directory. Filepath must be a valid existing file. Will return stdout, stderr, exit status code, or an Error: string",
     parameters=types.Schema(
@@ -14,8 +15,17 @@ schema_get_files_info = types.FunctionDeclaration(
             ),
             "args": types.Schema(
                 type=types.Type.ARRAY,
-                default=None,
                 description="Optional array of string arguments that will be postfixed to the python scipt execution command",
+                items=types.Schema(
+                    type=types.Type.OBJECT,
+                    properties={
+                        "arg": types.Schema(
+                            type=types.Type.STRING,
+                            description="optional argument to be passed to the python interpreter when executing a python script",
+                        ),
+                    },
+                    required=[],
+                ),
             ),
         },
     ),
