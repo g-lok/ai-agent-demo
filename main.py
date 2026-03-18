@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
+from call_function import available_functions
 
 
 def get_api_usage(content_req):
@@ -27,16 +28,32 @@ def main():
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     content_req = client.models.generate_content(
         model="gemini-2.5-flash",
-        config=types.GenerateContentConfig(system_instruction=system_prompt),
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        ),
         contents=messages,
     )
     req_tokens_used, resp_tokens_used = get_api_usage(content_req)
+    function_calls = content_req.function_calls
 
+    return_str = ""
     if args.verbose:
-        verbose_msg = f"User prompt: {args.user_prompt}\nPrompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}"
-        print(verbose_msg)
-    else:
-        print(content_req.text)
+        verbose_msg = f"User prompt: {args.user_prompt}\nPrompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}\n"
+        return_str += verbose_msg
+    if function_calls:
+        for function_call in function_calls:
+            return_str += (
+                f"Calling function: {function_call.name}({function_call.args})\n"
+            )
+
+    text_parts = [
+        part.text for part in content_req.candidates[0].content.parts if part.text
+    ]
+    full_text = "\n".join(text_parts)
+
+    return_str += f"{full_text}"
+
+    print(return_str)
 
 
 if __name__ == "__main__":

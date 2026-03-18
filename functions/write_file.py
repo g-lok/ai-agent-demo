@@ -1,5 +1,25 @@
 import os
 
+from google.genai import types
+
+schema_get_files_info = types.FunctionDeclaration(
+    name="write_file",
+    description="Write to a file in a specified path relative to the working directory. Filepath must be a file, although valid subdirectories will be created if necessary.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to write to/create, relative to the working directory (default is the working directory itself)",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="Plaintext content to be written to the file specified in file_path",
+            ),
+        },
+    ),
+)
+
 
 def write_file(working_directory, file_path, content):
     try:
