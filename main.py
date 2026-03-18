@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 
 def get_api_usage(content_req):
@@ -37,23 +37,38 @@ def main():
     function_calls = content_req.function_calls
 
     return_str = ""
+    function_results = []
     if args.verbose:
         verbose_msg = f"User prompt: {args.user_prompt}\nPrompt tokens: {req_tokens_used}\nResponse tokens: {resp_tokens_used}\n"
         return_str += verbose_msg
     if function_calls:
         for function_call in function_calls:
-            return_str += (
-                f"Calling function: {function_call.name}({function_call.args})\n"
-            )
+            call_return = call_function(function_call, args.verbose)
+            if not call_return.parts:
+                raise Exception(
+                    f"ERROR: functional call {function_call.name}({function_call.args}) returned no .parts"
+                )
+            if not call_return.parts[0].function_response:
+                raise Exception(
+                    "ERROR: function call {function_call.name}({function_call.args}) returned no function_response"
+                )
+            if not call_return.parts[0].function_response.response:
+                raise Exception(
+                    "ERROR: function call {function_call.name}({function_call.args}) returned no response"
+                )
 
-    text_parts = [
-        part.text for part in content_req.candidates[0].content.parts if part.text
-    ]
-    full_text = "\n".join(text_parts)
+            function_results += call_return.parts[0]
+            if args.verbose:
+                print(f"-> {call_return.parts[0].function_response.response}")
 
-    return_str += f"{full_text}"
-
-    print(return_str)
+    # text_parts = [
+    #     part.text for part in content_req.candidates[0].content.parts if part.text
+    # ]
+    # full_text = "\n".join(text_parts)
+    #
+    # return_str += f"{full_text}"
+    #
+    # print(return_str)
 
 
 if __name__ == "__main__":

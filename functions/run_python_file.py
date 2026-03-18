@@ -1,6 +1,5 @@
 import os
 import subprocess
-from typing import Type
 from google.genai import types
 
 schema_run_python_file = types.FunctionDeclaration(
